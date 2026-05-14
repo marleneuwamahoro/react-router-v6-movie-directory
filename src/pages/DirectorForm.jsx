@@ -1,29 +1,30 @@
-import { useState } from "react"
+import { useState } from 'react'
+import { useNavigate, useOutletContext } from 'react-router-dom'
 
 function DirectorForm() {
-  const [name, setName] = useState("")
-  const [bio, setBio] = useState("")
+  const [name, setName] = useState('')
+  const [bio, setBio] = useState('')
+  const navigate = useNavigate()
+  const { addDirector } = useOutletContext()
 
   const handleSubmit = (e) => {
     e.preventDefault()
     const newDirector = { name, bio, movies: [] }
-    fetch("http://localhost:4000/directors", {
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify(newDirector)
+
+    fetch('http://localhost:4000/directors', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(newDirector)
     })
-    .then(r => {
-        if (!r.ok) { throw new Error("failed to add director")}
+      .then(r => {
+        if (!r.ok) throw new Error('failed to add director')
         return r.json()
-    })
-    .then(data => {
-        console.log(data)
-        // handle context/state changes
-        // navigate to newly created director page
-    })
-    .catch(console.log)
+      })
+      .then(data => {
+        addDirector(data)
+        navigate(`/directors/${data.id}`)
+      })
+      .catch(console.log)
   }
 
   return (
@@ -34,13 +35,13 @@ function DirectorForm() {
           type="text"
           placeholder="Director's Name"
           value={name}
-          onChange={(e) => setName(e.target.value)}
+          onChange={e => setName(e.target.value)}
           required
         />
         <textarea
           placeholder="Director's Bio"
           value={bio}
-          onChange={(e) => setBio(e.target.value)}
+          onChange={e => setBio(e.target.value)}
           required
         />
         <button type="submit">Add Director</button>
